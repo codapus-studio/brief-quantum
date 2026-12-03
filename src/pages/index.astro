@@ -1,24 +1,26 @@
 ---
 import Paper from '../layouts/Paper.astro';
 import Story from '../components/Story.astro';
-import { allArticles, displayDate, withBase } from '../lib/editorial';
+import { blog } from '../lib/blog';
+import { allArticles, withBase } from '../lib/editorial';
 
 const all = await allArticles();
-const date = all[0]?.data.date;
-const edition = all.filter((story) => story.data.date === date);
-const lead = edition.find((story) => story.data.importance === 'A');
-const remaining = edition.filter((story) => story !== lead);
+const featured = all.find((story) => story.data.date === all[0]?.data.date && story.data.importance === 'A') ?? all[0];
+const recent = all.filter((story) => story !== featured).slice(0, 8);
 ---
-<Paper title="Front page">
-  <section class="masthead">
-    <p class="label">The latest edition {date && <time datetime={date}>{displayDate(date)}</time>}</p>
-    <h1>Quantum Brief</h1>
-    <p>Quantum Computing for people who build and run systems.</p>
-  </section>
-  {edition.length === 0 && <p>No editions have been published yet.</p>}
-  {lead && <Story story={lead} lead />}
-  {remaining.length > 0 && <section class="story-grid" aria-label="Edition stories">
-    {remaining.map((story) => <Story story={story} />)}
+<Paper title={blog.name}>
+  <header class="masthead">
+    <div><p class="label">Codapus Studio / Engineering blog</p>
+    <h1>{blog.name}</h1>
+    <p>{blog.description}</p></div>
+    <span class="hero-art" aria-hidden="true"></span>
+  </header>
+  {featured && <section aria-labelledby="featured" class="feature-section">
+    <h2 id="featured" class="section-title">Featured post</h2>
+    <Story story={featured} lead />
   </section>}
-  <p class="archive-link"><a href={withBase('articles/')}>Browse all articles →</a></p>
+  <section class="latest" aria-labelledby="latest">
+    <div class="section-bar"><h2 id="latest" class="section-title">Latest posts</h2><a href={withBase('articles/')}>All posts →</a></div>
+    {recent.length > 0 ? <div class="story-grid">{recent.map((story) => <Story story={story} />)}</div> : <p>More posts coming soon.</p>}
+  </section>
 </Paper>

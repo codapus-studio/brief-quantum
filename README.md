@@ -16,7 +16,7 @@ title: "A specific, informative title"
 date: "2026-12-04"
 importance: A
 topic: Quantum Computing
-summary: "One sentence on what changed and why it matters."
+summary: "A self-contained overview: what changed, why it matters, and the key limit."
 evidence: "Vendor announcement · Preview"
 source:
   title: "Original release notes"
@@ -33,7 +33,7 @@ Write the editorial summary or analysis here in your own words.
 - **B:** Analysis. Add context and a concrete takeaway without overexplaining.
 - **C:** Brief. Keep it short and link to the original.
 - Keep the URL slug and date stable once published; rank can change in front matter without a rename or broken link. Lists sort by edition date descending, rank A–C, and title.
-- The front page shows the latest published edition. The archive shows every edition. Adding an edition automatically shifts the previous one off the front page. No daily folder moves or rebuilds on quiet days.
+- The home page highlights a current featured post and lists recent articles. The searchable archive groups all posts by editorial date. Use optional published in front matter for the actual publication date of a backfilled post. Stable URLs, canonical metadata, sitemap.xml, rss.xml, and an experimental plain-text llms.txt index are generated at build time.
 - Keep direct primary or original reporting sources. Reject scrapers, AI-generated roundups and near duplicates. Separate promotional claims from measured results; distinguish peer review, preprints, simulation, hardware demonstrations, previews and generally available releases. Include learning links for unfamiliar maths or physics.
 - The first edition is a pilot. Never commit credentials or unpublished material to a public repo.
 

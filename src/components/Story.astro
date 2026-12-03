@@ -1,12 +1,14 @@
 ---
-import { rankLabels } from '../lib/editorial';
-const { story, lead = false } = Astro.props;
+import { displayDate, rankLabels } from '../lib/editorial';
+const { story, lead = false, heading = 'h3' } = Astro.props;
 const { data, href } = story;
 const rank = data.importance as keyof typeof rankLabels;
+const Heading = heading;
 ---
 <article class:list={['story', { 'story-lead': lead }]}>
-  <p class="label"><span>{data.topic}</span><span>{rankLabels[rank]}</span></p>
-  <h2><a href={href}>{data.title}</a></h2>
+  <p class="label"><span>{data.topic}</span><span>{rankLabels[rank]}</span><time datetime={data.date}>{displayDate(data.date)}</time></p>
+  <Heading><a href={href}>{data.title}</a></Heading>
   <p class="summary">{data.summary}</p>
   <p class="stamp">{data.evidence}</p>
+  <a class="read-link" href={href} aria-label={'Read post: ' + data.title}>Read post <span aria-hidden="true">→</span></a>
 </article>

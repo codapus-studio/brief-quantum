@@ -17,6 +17,7 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string().min(1),
     date,
+    published: date.optional(),
     importance: z.enum(['A', 'B', 'C']),
     summary: z.string().min(1),
     topic: z.literal('Quantum Computing'),
