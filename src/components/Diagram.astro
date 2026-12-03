@@ -23,10 +23,43 @@ const step=(i:number)=> i % 3===0 ? 2 : 1;
   {Array.from({length:25},(_,j)=>[j%5,Math.floor(j/5)]).filter(([a,b])=>index%3===0 ? Math.abs(a-2)+Math.abs(b-2)<=3 : a===0||a===4||b===0||b===4||a===b).map(([a,b])=><rect x={x-5+a*2.6} y={y-5+b*2.6} width="1.45" height="1.45"/>)}
  </g>) : Array.from({length:44},(_,i)=>{
  const h = Math.round(3 + 2.1*Math.sin(i/3)+ i/5);
- return <g fill={i%5===0?signal:ink}>{Array.from({length:h},(_,j)=><rect x={22+i*3.35} y={67-j*3.15} width="1.65" height="1.65" opacity={.55+.18*step(j)}/>)}</g>;
+ return <g class:list={["tile-bar",{ "tile-bar-pulse":i%8===3 }]} style={`--tile-phase:${-(i%7)*.55}s`} fill={i%5===0?signal:ink}>{Array.from({length:h},(_,j)=><rect x={22+i*3.35} y={67-j*3.15} width="1.65" height="1.65" opacity={.55+.18*step(j)}/>)}</g>;
  })}
+ {index%3===0 && <g class="tile-packet" fill={signal} opacity=".82">
+   <rect x="25.6" y="40.6" width="2.8" height="2.8"/><rect x="22.2" y="41.15" width="1.7" height="1.7" opacity=".58"/>
+ </g>}
+ {index%3===1 && <g fill={signal}>
+   <g class="tile-tracer"><rect x="14" y="35.5" width="3" height="3"/><rect x="10.5" y="36" width="2" height="2" opacity=".55"/></g>
+   <g class="tile-tracer tracer-reverse"><rect x="14" y="52.5" width="3" height="3"/><rect x="17.5" y="53" width="2" height="2" opacity=".55"/></g>
+ </g>}
  <g fill={ink} font-family="monospace" font-size="4.3" opacity=".78">
  <text x="9" y="82">{quantum ? 'QUANTUM SYSTEMS' : 'AI SYSTEMS'}</text>
  <text x="184" y="82" text-anchor="end">{kind.toUpperCase()} / 0{index+1}</text>
  </g>
 </svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-packet { animation: tile-route 7s linear infinite alternate; }
+    .tile-tracer { animation: tile-travel 6.4s linear infinite alternate; opacity:.72; }
+    .tracer-reverse { animation-direction:alternate-reverse; animation-duration:8.1s; animation-delay:-2.7s; }
+    .tile-bar-pulse { transform-box:fill-box; transform-origin:center bottom; animation:tile-bars 4.8s ease-in-out infinite alternate; animation-delay:var(--tile-phase); }
+    @keyframes tile-route {
+      0% { transform:translate(0,0); }
+      16% { transform:translate(14.5px,0); }
+      33% { transform:translate(14.5px,-22px); }
+      50% { transform:translate(29px,-22px); }
+      66% { transform:translate(43.5px,-22px); }
+      84% { transform:translate(43.5px,12px); }
+      100% { transform:translate(58px,12px); }
+    }
+    @keyframes tile-travel {
+      from { transform:translateX(0); }
+      to { transform:translateX(158px); }
+    }
+    @keyframes tile-bars {
+      from { transform:scaleY(.9); }
+      to { transform:scaleY(1.13); }
+    }
+  }
+</style>
