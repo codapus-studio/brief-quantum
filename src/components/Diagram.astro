@@ -1,0 +1,32 @@
+---
+const { index, theme, kind } = Astro.props;
+const id = `diagram-grid-${index}`;
+const canvas=['#dddaf0','#eeded6','#dce8df'][index % 3];
+const ink=['#514473','#734c50','#365b53'][index % 3];
+const signal=['#c76b55','#a97043','#b7724f'][index % 3];
+const quantum=theme==='quantum';
+const vertices = index % 3===0 ? [[27,42],[56,20],[85,54],[114,29],[143,53],[166,23]] : [[23,52],[61,25],[91,51],[121,25],[158,50]];
+const step=(i:number)=> i % 3===0 ? 2 : 1;
+---
+<svg viewBox="0 0 192 88" aria-hidden="true" class="diagram-svg" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+ <defs>
+   <pattern id={id} width="3" height="3" patternUnits="userSpaceOnUse"><rect width=".85" height=".85" fill={ink} opacity=".22"/></pattern>
+ </defs>
+ <rect width="192" height="88" fill={canvas}/>
+ <rect width="192" height="88" fill={`url(#${id})`}/>
+ <g fill="none" stroke={ink} stroke-width="1.25" stroke-dasharray="1 2.4" opacity=".8">
+ {index % 3===0 ? <>{vertices.slice(1).map(([x,y],i)=><path d={`M${vertices[i][0]} ${vertices[i][1]} H${(vertices[i][0]+x)/2} V${y} H${x}`}/>)}<path d="M27 42 V68 H143 V53"/></> : index % 3===1 ?
+   <>{[20,37,54,69].map((y)=><path d={`M13 ${y} H177`}/>)}<path d="M45 20 V69 M94 20 V69 M142 20 V69"/></> :
+   <path d="M17 71 H175 M17 71 V15"/>}
+ </g>
+ {index % 3 < 2 ? vertices.map(([x,y],i)=><g fill={i%2===0?ink:signal}>
+  {Array.from({length:25},(_,j)=>[j%5,Math.floor(j/5)]).filter(([a,b])=>index%3===0 ? Math.abs(a-2)+Math.abs(b-2)<=3 : a===0||a===4||b===0||b===4||a===b).map(([a,b])=><rect x={x-5+a*2.6} y={y-5+b*2.6} width="1.45" height="1.45"/>)}
+ </g>) : Array.from({length:44},(_,i)=>{
+ const h = Math.round(3 + 2.1*Math.sin(i/3)+ i/5);
+ return <g fill={i%5===0?signal:ink}>{Array.from({length:h},(_,j)=><rect x={22+i*3.35} y={67-j*3.15} width="1.65" height="1.65" opacity={.55+.18*step(j)}/>)}</g>;
+ })}
+ <g fill={ink} font-family="monospace" font-size="4.3" opacity=".78">
+ <text x="9" y="82">{quantum ? 'QUANTUM SYSTEMS' : 'AI SYSTEMS'}</text>
+ <text x="184" y="82" text-anchor="end">{kind.toUpperCase()} / 0{index+1}</text>
+ </g>
+</svg>

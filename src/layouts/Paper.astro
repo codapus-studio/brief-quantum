@@ -2,6 +2,7 @@
 import { withBase } from '../lib/editorial';
 import { blog } from '../lib/blog';
 import '../styles/paper.css';
+import '../styles/terminal.css';
 const { title, description = blog.description, post } = Astro.props;
 const pathname = Astro.url.pathname;
 const url = new URL(pathname, Astro.site ?? blog.origin).href;
@@ -43,6 +44,7 @@ const structured = post ? {
         <a href={withBase()} aria-current={pathname === withBase() ? 'page' : undefined}>Home</a>
         <a href={withBase('articles/')} aria-current={pathname === withBase('articles/') ? 'page' : undefined}>All posts</a>
         <a href={blog.sibling.url}>{blog.sibling.name} ↗</a>
+        <a href={withBase('articles/#archive-search')} aria-label="Search posts">Search <kbd aria-hidden="true">/</kbd></a>
       </nav>
     </div>
   </header>
@@ -54,3 +56,13 @@ const structured = post ? {
   </footer>
 </body>
 </html>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.altKey || event.ctrlKey || event.metaKey ||
+        (event.target instanceof HTMLElement && (event.target.matches('input,textarea,select') || event.target.isContentEditable))) return;
+    event.preventDefault();
+    const search = document.querySelector<HTMLInputElement>('#filter');
+    if (search) search.focus(); else window.location.href = document.querySelector<HTMLAnchorElement>('a[aria-label="Search posts"]')?.href ?? window.location.href;
+  });
+</script>

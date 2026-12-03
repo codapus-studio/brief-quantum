@@ -1,0 +1,35 @@
+---
+const {name, description} = Astro.props;
+const [first, second] = name.toUpperCase().split(' ');
+const font: Record<string,string> = {
+ A:'01110/11011/11011/11111/11011/11011/11011', I:'11111/00100/00100/00100/00100/00100/11111',
+ Q:'01110/11011/11011/11011/11111/01110/00011', U:'11011/11011/11011/11011/11011/11011/01110',
+ N:'11001/11101/11101/11011/11011/11011/11001', T:'11111/00100/00100/00100/00100/00100/00100',
+ M:'11011/11111/11111/11011/11011/11011/11011', B:'11110/11011/11011/11110/11011/11011/11110',
+ R:'11110/11011/11011/11110/11100/11010/11011', E:'11111/11000/11000/11110/11000/11000/11111',
+ F:'11111/11000/11000/11110/11000/11000/11000',
+};
+const points = (word:string,x:number,y:number) => [...word].flatMap((letter,i)=>
+ (font[letter]??'').split('/').flatMap((row,j)=>[...row].flatMap((cell,k)=>cell==='1'?[[x+i*61+k*10,y+j*10]]:[])));
+const width = Math.max(490, first.length*61 + 35, second.length*61 + 140);
+const start = (width-first.length*61)/2 - 22;
+const lower = (width-second.length*61)/2+18;
+const stars = [[22,61,'#9378b7'],[width-32,29,'#7b9074'],[width-54,132,'#be9254'],[34,151,'#b67b81']];
+---
+<header class="pixel-mast">
+  <h1>
+   <span class="sr-only">{name}</span>
+   <svg class="pixel-logo" aria-hidden="true" viewBox={`0 0 ${width} 174`} xmlns="http://www.w3.org/2000/svg">
+    <defs><mask id="scanlines"><rect width="100%" height="100%" fill="white"/>{Array.from({length:87},(_,i)=><rect x="0" y={i*2+1.6} width="100%" height=".35" fill="#777"/>)}</mask></defs>
+    <g mask="url(#scanlines)" shape-rendering="crispEdges">
+     <g fill="currentColor">{points(first,start,5).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}</g>
+     <g class="pixel-accent" fill="currentColor">
+      {points(second,lower,85).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}
+      <rect x={lower+second.length*61+3} y="85" width="17" height="70"/>
+     </g>
+    </g>
+    {stars.map(([cx,cy,color])=><g fill={color}>{[[-8,0],[-4,0],[0,0],[4,0],[8,0],[0,-8],[0,-4],[0,4],[0,8]].map(([x,y])=><rect x={Number(cx)+x} y={Number(cy)+y} width="2.4" height="2.4"/>)}</g>)}
+   </svg>
+  </h1>
+  <p>{description}</p>
+</header>

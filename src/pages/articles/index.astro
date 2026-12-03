@@ -11,6 +11,7 @@ const editions = Map.groupBy(stories, (story) => story.data.date);
   <div id="archive-search" class="archive-search" hidden>
     <label for="filter">Find a post</label>
     <input id="filter" type="search" placeholder="Search title or summary…" />
+    <label for="archive-type">Type</label><select id="archive-type"><option value="">All types</option><option>News</option><option>Engineering</option><option>Research</option></select>
     <p id="filter-count" aria-live="polite"></p>
   </div>
   {[...editions].map(([date, entries]) => (
@@ -25,21 +26,28 @@ const editions = Map.groupBy(stories, (story) => story.data.date);
   const controls = document.querySelector<HTMLElement>('#archive-search');
   const input = document.querySelector<HTMLInputElement>('#filter');
   const count = document.querySelector<HTMLElement>('#filter-count');
-  if (controls && input && count) {
+  const type = document.querySelector<HTMLSelectElement>('#archive-type');
+  if (controls && input && count && type) {
     controls.hidden = false;
-    input.addEventListener('input', () => {
+    const category = new URLSearchParams(location.search).get('type');
+    if (category && Array.from(type.options).some(option => option.value === category)) type.value = category;
+    const apply = () => {
       const term = input.value.toLocaleLowerCase().trim();
       let visible = 0;
       for (const section of document.querySelectorAll<HTMLElement>('[data-edition]')) {
         let any = false;
         for (const story of section.querySelectorAll<HTMLElement>('article')) {
-          story.hidden = !story.textContent?.toLocaleLowerCase().includes(term);
+          story.hidden = (!!type.value && story.dataset.type !== type.value) || !story.textContent?.toLocaleLowerCase().includes(term);
           any ||= !story.hidden;
           if (!story.hidden) visible++;
         }
         section.hidden = !any;
       }
-      count.textContent = term ? visible + (visible === 1 ? ' post found' : ' posts found') : '';
-    });
+      count.textContent = term || type.value ? visible + (visible === 1 ? ' post found' : ' posts found') : '';
+    };
+    input.addEventListener('input', apply);
+    type.addEventListener('change', apply);
+    apply();
+    if (location.hash === '#archive-search') input.focus();
   }
 </script>

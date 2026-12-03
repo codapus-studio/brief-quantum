@@ -1,26 +1,64 @@
 ---
 import Paper from '../layouts/Paper.astro';
-import Story from '../components/Story.astro';
+import Masthead from '../components/Masthead.astro';
+import Diagram from '../components/Diagram.astro';
 import { blog } from '../lib/blog';
-import { allArticles, withBase } from '../lib/editorial';
+import { allArticles, displayDate, withBase } from '../lib/editorial';
+import { classify } from '../lib/classify';
 
 const all = await allArticles();
-const featured = all.find((story) => story.data.date === all[0]?.data.date && story.data.importance === 'A') ?? all[0];
-const recent = all.filter((story) => story !== featured).slice(0, 8);
+const featured = [...new Set([all[0], all.find(s=>classify(s.data.evidence)==='Engineering'), all.find(s=>classify(s.data.evidence)==='Research'), ...all].filter(Boolean))].slice(0,3);
+const latest = all.slice(0,10);
+const types = ['News','Engineering','Research'].map(name=>({name,count:all.filter(s=>classify(s.data.evidence)===name).length})).filter(x=>x.count);
 ---
 <Paper title={blog.name}>
-  <header class="masthead">
-    <div><p class="label">Codapus Studio / Engineering blog</p>
-    <h1>{blog.name}</h1>
-    <p>{blog.description}</p></div>
-    <span class="hero-art" aria-hidden="true"></span>
-  </header>
-  {featured && <section aria-labelledby="featured" class="feature-section">
-    <h2 id="featured" class="section-title">Featured post</h2>
-    <Story story={featured} lead />
+  <Masthead name={blog.name} description={blog.description} />
+  {featured.length > 0 && <section class="feature-section" aria-labelledby="featured">
+    <h2 class="section-title" id="featured">Featured posts</h2>
+    <div class="feature-grid">{featured.map((story,i)=>story && <article class="feature">
+      <a class="diagram-link" href={story.href} aria-label={'Read '+story.data.title}><Diagram index={i} theme={blog.theme} kind={classify(story.data.evidence)}/></a>
+      <p class="post-meta">{classify(story.data.evidence)} <span aria-hidden="true">·</span> <time datetime={story.data.date}>{displayDate(story.data.date)}</time></p>
+      <h3><a href={story.href}>{story.data.title}</a></h3>
+      <p class="feature-dek">{story.data.summary}</p>
+    </article>)}</div>
   </section>}
-  <section class="latest" aria-labelledby="latest">
-    <div class="section-bar"><h2 id="latest" class="section-title">Latest posts</h2><a href={withBase('articles/')}>All posts →</a></div>
-    {recent.length > 0 ? <div class="story-grid">{recent.map((story) => <Story story={story} />)}</div> : <p>More posts coming soon.</p>}
+  {types.length > 0 && <section class="topic-section" aria-labelledby="topics">
+    <h2 class="section-title" id="topics">Browse by type</h2>
+    <div class="topic-list">{types.map(({name,count})=><a href={withBase('articles/?type='+encodeURIComponent(name))}>{name} <span>{count} {count===1?'post':'posts'}</span></a>)}</div>
+  </section>}
+  <section class="reading-section" aria-labelledby="latest">
+    <div class="section-bar"><h2 class="section-title" id="latest">Latest posts</h2><a href={withBase('articles/')}>All posts →</a></div>
+    {latest.length > 0 ? <div class="reading-grid" data-reader>
+      <ul class="reading-list">{latest.map(({data,href},i)=><li data-post-row>
+       <div class="reading-row">
+        <h3><a href={href}>{data.title}</a></h3>
+        <p class="post-meta">{classify(data.evidence)} · <time datetime={data.date}>{displayDate(data.date)}</time></p>
+        <button type="button" class="preview-button" data-preview={i} aria-expanded={i===0?'true':'false'} aria-controls={'preview-'+i} hidden>Preview</button>
+       </div>
+       <article class="reading-preview" id={'preview-'+i}>
+        <p class="post-meta">{data.evidence}</p><h3><a href={href}>{data.title}</a></h3><p class="preview-dek">{data.summary}</p>
+        <a class="read-link" href={href} aria-label={'Read post: '+data.title}>Read post →</a>
+       </article>
+      </li>)}</ul>
+    </div> : <p>No posts yet.</p>}
   </section>
 </Paper>
+<script>
+  const reader = document.querySelector<HTMLElement>('[data-reader]');
+  if (reader) {
+    const buttons = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-preview]'));
+    const panels = Array.from(reader.querySelectorAll<HTMLElement>('.reading-preview'));
+    const rows = Array.from(reader.querySelectorAll<HTMLElement>('[data-post-row]'));
+    function show(i:number) {
+      panels.forEach((panel,index)=>{panel.hidden=index!==i;});
+      buttons.forEach((button,index)=>button.setAttribute('aria-expanded',String(index===i)));
+      rows.forEach((row,index)=>row.classList.toggle('is-current',index===i));
+    }
+    reader.classList.add('reader-ready');
+    buttons.forEach((button,i)=>{
+      button.hidden=false;
+      button.addEventListener('click',()=>show(i));
+    });
+    show(0);
+  }
+</script>
