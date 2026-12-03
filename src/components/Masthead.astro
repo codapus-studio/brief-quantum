@@ -11,25 +11,46 @@ const font: Record<string,string> = {
 };
 const points = (word:string,x:number,y:number) => [...word].flatMap((letter,i)=>
  (font[letter]??'').split('/').flatMap((row,j)=>[...row].flatMap((cell,k)=>cell==='1'?[[x+i*61+k*10,y+j*10]]:[])));
-const width = Math.max(490, first.length*61 + 35, second.length*61 + 140);
-const start = (width-first.length*61)/2 - 22;
-const lower = (width-second.length*61)/2+18;
-const stars = [[22,61,'#9378b7'],[width-32,29,'#7b9074'],[width-54,132,'#be9254'],[34,151,'#b67b81']];
+const width = 824;
+const height = 98;
+const baseline = 14;
+const start = 25;
+const secondStart = 475;
+const stars = [[8,72,'#9378b7'],[801,22,'#7b9074'],[797,64,'#be9254']];
+
 ---
-<header class="pixel-mast">
+<header class="pixel-mast compact-mast">
   <h1>
    <span class="sr-only">{name}</span>
-   <svg class="pixel-logo" aria-hidden="true" viewBox={`0 0 ${width} 174`} xmlns="http://www.w3.org/2000/svg">
-    <defs><mask id="scanlines"><rect width="100%" height="100%" fill="white"/>{Array.from({length:87},(_,i)=><rect x="0" y={i*2+1.6} width="100%" height=".35" fill="#777"/>)}</mask></defs>
+   <svg class="pixel-logo" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} xmlns="http://www.w3.org/2000/svg">
+    <defs><mask id="scanlines"><rect width="100%" height="100%" fill="white"/>{Array.from({length:49},(_,i)=><rect x="0" y={i*2+1.6} width="100%" height=".35" fill="#777"/>)}</mask></defs>
     <g mask="url(#scanlines)" shape-rendering="crispEdges">
-     <g fill="currentColor">{points(first,start,5).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}</g>
+     <g fill="currentColor">{points(first,start,baseline).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}</g>
      <g class="pixel-accent" fill="currentColor">
-      {points(second,lower,85).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}
-      <rect x={lower+second.length*61+3} y="85" width="17" height="70"/>
+      {points(second,secondStart,baseline).map(([x,y])=><rect x={x} y={y} width="10" height="10"/>)}
      </g>
     </g>
-    {stars.map(([cx,cy,color])=><g fill={color}>{[[-8,0],[-4,0],[0,0],[4,0],[8,0],[0,-8],[0,-4],[0,4],[0,8]].map(([x,y])=><rect x={Number(cx)+x} y={Number(cy)+y} width="2.4" height="2.4"/>)}</g>)}
+    {stars.map(([cx,cy,color])=><g class="mast-spark" fill={color}>{[[-8,0],[-4,0],[0,0],[4,0],[8,0],[0,-8],[0,-4],[0,4],[0,8]].map(([x,y])=><rect x={Number(cx)+x} y={Number(cy)+y} width="2.4" height="2.4"/>)}</g>)}
    </svg>
   </h1>
   <p>{description}</p>
+
 </header>
+
+<style>
+  .compact-mast { padding: clamp(1.55rem, 3.7vw, 3.1rem) 0 clamp(1.8rem, 3.8vw, 3rem); }
+  .compact-mast .pixel-logo { width: min(71rem, 96%); max-height: none; }
+  .mast-spark { transform-box: fill-box; transform-origin: center; }
+
+
+  @media (prefers-reduced-motion: no-preference) {
+    .compact-mast .mast-spark { animation: mast-drift 5.3s ease-in-out infinite alternate; }
+    .mast-spark:nth-of-type(3) { animation-delay: -.8s; }
+    .mast-spark:nth-of-type(4) { animation-delay: -1.7s; }
+    @keyframes mast-drift {
+      0% { transform: translate(-2px,2px); }
+      50% { transform: translate(2px,-4px); }
+      100% { transform: translate(4px,1px); }
+    }
+  }
+</style>
