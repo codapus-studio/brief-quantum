@@ -1,65 +1,81 @@
 ---
-const { index, theme, kind } = Astro.props;
-const id = `diagram-grid-${index}`;
-const canvas=['#dddaf0','#eeded6','#dce8df'][index % 3];
-const ink=['#514473','#734c50','#365b53'][index % 3];
-const signal=['#c76b55','#a97043','#b7724f'][index % 3];
-const quantum=theme==='quantum';
-const vertices = index % 3===0 ? [[27,42],[56,20],[85,54],[114,29],[143,53],[166,23]] : [[23,52],[61,25],[91,51],[121,25],[158,50]];
-const step=(i:number)=> i % 3===0 ? 2 : 1;
+const { index, kind } = Astro.props;
+const variant = index % 3;
+const grid = `quantum-pattern-${index}`;
+const labels = ['SYNDROME LATTICE','QPU ↔ GPU','SPIN CONTROL'];
+const palette = [
+  {bg:'#e6dcef', ink:'#52406c', pulse:'#b45d69'},
+  {bg:'#dce4ef', ink:'#354f73', pulse:'#ae6749'},
+  {bg:'#dce9df', ink:'#375f53', pulse:'#a66a43'},
+][variant];
+const lattice = Array.from({length:35},(_,i)=>[34+(i%7)*20,13+Math.floor(i/7)*13]);
+const checks = [[64,32.5],[104,45.5],[134,32.5],[74,58.5],[114,19.5]];
 ---
-<svg viewBox="0 0 192 88" aria-hidden="true" class="diagram-svg" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
- <defs>
-   <pattern id={id} width="3" height="3" patternUnits="userSpaceOnUse"><rect width=".85" height=".85" fill={ink} opacity=".22"/></pattern>
- </defs>
- <rect width="192" height="88" fill={canvas}/>
- <rect width="192" height="88" fill={`url(#${id})`}/>
- <g fill="none" stroke={ink} stroke-width="1.25" stroke-dasharray="1 2.4" opacity=".8">
- {index % 3===0 ? <>{vertices.slice(1).map(([x,y],i)=><path d={`M${vertices[i][0]} ${vertices[i][1]} H${(vertices[i][0]+x)/2} V${y} H${x}`}/>)}<path d="M27 42 V68 H143 V53"/></> : index % 3===1 ?
-   <>{[20,37,54,69].map((y)=><path d={`M13 ${y} H177`}/>)}<path d="M45 20 V69 M94 20 V69 M142 20 V69"/></> :
-   <path d="M17 71 H175 M17 71 V15"/>}
- </g>
- {index % 3 < 2 ? vertices.map(([x,y],i)=><g fill={i%2===0?ink:signal}>
-  {Array.from({length:25},(_,j)=>[j%5,Math.floor(j/5)]).filter(([a,b])=>index%3===0 ? Math.abs(a-2)+Math.abs(b-2)<=3 : a===0||a===4||b===0||b===4||a===b).map(([a,b])=><rect x={x-5+a*2.6} y={y-5+b*2.6} width="1.45" height="1.45"/>)}
- </g>) : Array.from({length:44},(_,i)=>{
- const h = Math.round(3 + 2.1*Math.sin(i/3)+ i/5);
- return <g class:list={["tile-bar",{ "tile-bar-pulse":i%8===3 }]} style={`--tile-phase:${-(i%7)*.55}s`} fill={i%5===0?signal:ink}>{Array.from({length:h},(_,j)=><rect x={22+i*3.35} y={67-j*3.15} width="1.65" height="1.65" opacity={.55+.18*step(j)}/>)}</g>;
- })}
- {index%3===0 && <g class="tile-packet" fill={signal} opacity=".82">
-   <rect x="25.6" y="40.6" width="2.8" height="2.8"/><rect x="22.2" y="41.15" width="1.7" height="1.7" opacity=".58"/>
- </g>}
- {index%3===1 && <g fill={signal}>
-   <g class="tile-tracer"><rect x="14" y="35.5" width="3" height="3"/><rect x="10.5" y="36" width="2" height="2" opacity=".55"/></g>
-   <g class="tile-tracer tracer-reverse"><rect x="14" y="52.5" width="3" height="3"/><rect x="17.5" y="53" width="2" height="2" opacity=".55"/></g>
- </g>}
- <g fill={ink} font-family="monospace" font-size="4.3" opacity=".78">
- <text x="9" y="82">{quantum ? 'QUANTUM SYSTEMS' : 'AI SYSTEMS'}</text>
- <text x="184" y="82" text-anchor="end">{kind.toUpperCase()} / 0{index+1}</text>
- </g>
+<svg viewBox="0 0 192 88" aria-hidden="true" class="diagram-svg" data-illustration={labels[variant]} xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <defs><pattern id={grid} width="3" height="3" patternUnits="userSpaceOnUse"><rect width=".85" height=".85" fill={palette.ink} opacity=".2"/></pattern></defs>
+  <rect width="192" height="88" fill={palette.bg}/>
+  <rect width="192" height="88" fill={`url(#${grid})`}/>
+  {variant===0 && <>
+    <g fill="none" stroke={palette.ink} stroke-width=".75" stroke-dasharray="1 2.2" opacity=".7">
+      {[13,26,39,52,65].map(y=><path d={`M34 ${y} H154`}/>)}
+      {[34,54,74,94,114,134,154].map(x=><path d={`M${x} 13 V65`}/>)}
+    </g>
+    <g fill={palette.ink}>{lattice.map(([x,y])=><rect x={x-1.6} y={y-1.6} width="3.2" height="3.2"/>)}</g>
+    <g stroke={palette.pulse} stroke-width="1" fill={palette.bg} shape-rendering="geometricPrecision">
+      {checks.map(([x,y],i)=><path class="q-syndrome" style={`--phase:${-i*.57}s`} d={`M${x} ${y-4} l4 4 -4 4 -4 -4Z`}/>)}
+    </g>
+    <path d="M47 54 L66 42 L87 49 L108 37 L127 44 L147 33" fill="none" stroke={palette.pulse} stroke-dasharray="1.7 2.1" opacity=".7"/>
+  </>}
+  {variant===1 && <>
+    <g stroke={palette.ink} stroke-width="1" fill="none">
+      <path d="M19 11 L47 5 L74 11 V53 L47 62 L19 53Z M22 22 L47 17 L71 22 M22 42 L47 48 L71 42" stroke-dasharray="2 1.2"/>
+      <rect x="119" y="12" width="56" height="44"/>
+      <rect x="125" y="18" width="44" height="32" fill={palette.ink} opacity=".14"/>
+      <path d="M79 25 H114 M79 43 H114" stroke-dasharray="1 2"/>
+      {Array.from({length:8},(_,i)=><path d={`M${123+i*7} 8 V12 M${123+i*7} 56 V61`}/>)}
+    </g>
+    <g fill={palette.ink}>
+      {[29,37,45,53,61].map((x,i)=><rect x={x} y={32+(i%2)*2} width="3" height="3"/>)}
+      {Array.from({length:12},(_,i)=><rect x={130+(i%4)*9} y={22+Math.floor(i/4)*9} width="5.5" height="5.5" opacity=".78"/>)}
+      <text x="46" y="72" text-anchor="middle" font-family="monospace" font-size="5">QPU</text>
+      <text x="147" y="72" text-anchor="middle" font-family="monospace" font-size="5">GPU</text>
+    </g>
+    <g fill={palette.pulse}>
+      <rect class="q-packet east" x="80" y="23.5" width="3" height="3"/>
+      <rect class="q-packet west" x="80" y="41.5" width="3" height="3"/>
+    </g>
+  </>}
+  {variant===2 && <>
+    <g fill="none" stroke={palette.ink} stroke-width="1.05" shape-rendering="geometricPrecision">
+      <path d="M19 55 L63 40 H134 L173 55 L132 70 H62Z M19 60 L62 75 H132 L173 60" fill={palette.bg}/>
+      <path d="M32 54 H61 L73 48 H121 L132 54 H161 M32 58 H61 L73 63 H121 L132 58 H161" stroke-dasharray="1.5 1.4"/>
+      <path d="M19 27 H45 l6 -11 8 20 8 -20 8 20 8 -20 7 11 H174" stroke-dasharray="1.3 1.7"/>
+      <path d="M91 33 V45 M106 33 V45" stroke-dasharray="1 2"/>
+    </g>
+    <g fill={palette.ink}>
+      {[70,77,84,108,115,122].map((x)=><rect x={x} y="50" width="3" height="12" opacity=".76"/>)}
+    </g>
+    <g class="q-spin" fill={palette.pulse}>
+      <rect x="91" y="52" width="5" height="5"/><rect x="100" y="52" width="5" height="5"/>
+      <rect x="92" y="59" width="12" height="1" opacity=".6"/>
+    </g>
+    <rect class="q-wave" x="96" y="25.5" width="3" height="3" fill={palette.pulse}/>
+  </>}
+  <g fill={palette.ink} font-family="monospace" font-size="4.25" opacity=".85">
+    <text x="9" y="83">{labels[variant]}</text>
+    <text x="184" y="83" text-anchor="end">{kind.toUpperCase()} / 0{index+1}</text>
+  </g>
 </svg>
-
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    .tile-packet { animation: tile-route 7s linear infinite alternate; }
-    .tile-tracer { animation: tile-travel 6.4s linear infinite alternate; opacity:.72; }
-    .tracer-reverse { animation-direction:alternate-reverse; animation-duration:8.1s; animation-delay:-2.7s; }
-    .tile-bar-pulse { transform-box:fill-box; transform-origin:center bottom; animation:tile-bars 4.8s ease-in-out infinite alternate; animation-delay:var(--tile-phase); }
-    @keyframes tile-route {
-      0% { transform:translate(0,0); }
-      16% { transform:translate(14.5px,0); }
-      33% { transform:translate(14.5px,-22px); }
-      50% { transform:translate(29px,-22px); }
-      66% { transform:translate(43.5px,-22px); }
-      84% { transform:translate(43.5px,12px); }
-      100% { transform:translate(58px,12px); }
-    }
-    @keyframes tile-travel {
-      from { transform:translateX(0); }
-      to { transform:translateX(158px); }
-    }
-    @keyframes tile-bars {
-      from { transform:scaleY(.9); }
-      to { transform:scaleY(1.13); }
-    }
-  }
+@media (prefers-reduced-motion:no-preference) {
+ .q-syndrome { animation:q-check 4s ease-in-out infinite alternate; animation-delay:var(--phase); }
+ .q-packet { animation:q-transfer 4.8s linear infinite alternate; }
+ .q-packet.west { animation-direction:alternate-reverse; animation-delay:-1.9s; }
+ .q-spin { transform-box:fill-box; transform-origin:center; animation:q-resonate 4.1s ease-in-out infinite alternate; }
+ .q-wave { animation:q-wave 5s ease-in-out infinite alternate; }
+ @keyframes q-check { from{opacity:.52} to{opacity:1;stroke-width:1.55} }
+ @keyframes q-transfer { from{transform:translateX(0)} to{transform:translateX(30px)} }
+ @keyframes q-resonate { from{transform:scale(.91)} to{transform:scale(1.14)} }
+ @keyframes q-wave { from{transform:translateX(0)} to{transform:translateX(72px)} }
+}
 </style>
