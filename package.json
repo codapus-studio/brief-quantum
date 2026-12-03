@@ -1,0 +1,19 @@
+{
+  "name": "quantum-brief",
+  "version": "1.0.0",
+  "description": "Static Quantum Computing newspaper",
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true
+}

@@ -1,2 +1,47 @@
-# quantum-brief
-Quantum computing news and analysis for engineers.
+# Quantum Brief
+
+A static AI and quantum computing newspaper for platform and software engineers. Astro renders HTML at build time with plain CSS, no database, and no browser-side framework.
+
+## Run locally
+
+Requires Node.js 24+ and npm. Run `npm ci`, `npm test`, and `npm run dev`. For a production check, run `npm run build` then `npm run preview`.
+
+## File an article
+
+Keep one Markdown file per story in `content/articles/YYYY/MM/YYYY-MM-DD-slug.md`. The date is the newspaper edition date in Europe/Dublin; state the original publication or event date in the text, when relevant.
+
+```markdown
+---
+title: "A specific, informative title"
+date: "2026-12-04"
+importance: A
+topic: Quantum Computing
+summary: "One sentence on what changed and why it matters."
+evidence: "Vendor announcement · Preview"
+source:
+  title: "Original release notes"
+  url: https://example.com/original
+support:
+  - title: "Read this first: explanation and worked example"
+    url: https://example.com/learn
+---
+
+Write the editorial summary or analysis here in your own words.
+```
+
+- **A:** Lead story. Include what changed, engineering implications, and a limitation or next test.
+- **B:** Analysis. Add context and a concrete takeaway without overexplaining.
+- **C:** Brief. Keep it short and link to the original.
+- Keep the URL slug and date stable once published; rank can change in front matter without a rename or broken link. Lists sort by edition date descending, rank A–C, and title.
+- The front page shows the latest published edition. The archive shows every edition. Adding an edition automatically shifts the previous one off the front page. No daily folder moves or rebuilds on quiet days.
+- Keep direct primary or original reporting sources. Reject scrapers, AI-generated roundups and near duplicates. Separate promotional claims from measured results; distinguish peer review, preprints, simulation, hardware demonstrations, previews and generally available releases. Include learning links for unfamiliar maths or physics.
+- The first edition is a pilot. Never commit credentials or unpublished material to a public repo.
+
+## Publish on GitHub Pages
+
+1. Create a GitHub repository and push this directory to its `main` branch.
+2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. In **Actions**, run **Editorial site** on `main` if the initial run ran before Pages was enabled. Verify the workflow's deployment URL.
+4. Keep daily changes on a branch and open a PR if you want review before publication. PRs test and build without deployment; merging into `main` republishes.
+
+The workflow reads the site's origin and base path from GitHub Pages so project links work under `/repository-name/` and do not assume the website lives at the domain root.

@@ -1,0 +1,24 @@
+---
+import Paper from '../layouts/Paper.astro';
+import Story from '../components/Story.astro';
+import { allArticles, displayDate, withBase } from '../lib/editorial';
+
+const all = await allArticles();
+const date = all[0]?.data.date;
+const edition = all.filter((story) => story.data.date === date);
+const lead = edition.find((story) => story.data.importance === 'A');
+const remaining = edition.filter((story) => story !== lead);
+---
+<Paper title="Front page">
+  <section class="masthead">
+    <p class="label">The latest edition {date && <time datetime={date}>{displayDate(date)}</time>}</p>
+    <h1>Quantum Brief</h1>
+    <p>Quantum Computing for people who build and run systems.</p>
+  </section>
+  {edition.length === 0 && <p>No editions have been published yet.</p>}
+  {lead && <Story story={lead} lead />}
+  {remaining.length > 0 && <section class="story-grid" aria-label="Edition stories">
+    {remaining.map((story) => <Story story={story} />)}
+  </section>}
+  <p class="archive-link"><a href={withBase('articles/')}>Browse all articles →</a></p>
+</Paper>

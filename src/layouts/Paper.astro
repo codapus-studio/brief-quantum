@@ -1,0 +1,27 @@
+---
+import { withBase } from '../lib/editorial';
+import '../styles/paper.css';
+const { title, description = 'Quantum Computing for platform and software engineers.' } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <title>{title} | Quantum Brief</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header frame">
+    <a class="wordmark" href={withBase()}>Quantum Brief<span> / ENGINEERING EDITION</span></a>
+    <nav aria-label="Main navigation">
+      <a href={withBase()} aria-current={pathname === withBase() ? 'page' : undefined}>Front page</a>
+      <a href={withBase('articles/')} aria-current={pathname === withBase('articles/') ? 'page' : undefined}>Archive</a>
+    </nav>
+  </header>
+  <main class="frame" id="main"><slot /></main>
+  <footer class="frame"><span>QUANTUM BRIEF</span><span>Quantum Computing</span></footer>
+</body>
+</html>

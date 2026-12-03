@@ -1,0 +1,12 @@
+---
+import { rankLabels } from '../lib/editorial';
+const { story, lead = false } = Astro.props;
+const { data, href } = story;
+const rank = data.importance as keyof typeof rankLabels;
+---
+<article class:list={['story', { 'story-lead': lead }]}>
+  <p class="label"><span>{data.topic}</span><span>{rankLabels[rank]}</span></p>
+  <h2><a href={href}>{data.title}</a></h2>
+  <p class="summary">{data.summary}</p>
+  <p class="stamp">{data.evidence}</p>
+</article>

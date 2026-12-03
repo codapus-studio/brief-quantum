@@ -1,0 +1,18 @@
+---
+import Paper from '../../layouts/Paper.astro';
+import Story from '../../components/Story.astro';
+import { allArticles, displayDate } from '../../lib/editorial';
+
+const stories = await allArticles();
+const editions = Map.groupBy(stories, (story) => story.data.date);
+---
+<Paper title="Archive">
+  <header class="subhead"><p class="label">The back catalogue</p><h1>All articles</h1><p>Browse every issue, newest first.</p></header>
+  {[...editions].map(([date, entries]) => (
+    <section class="archive-section" aria-label={displayDate(date)}>
+      <h2 class="edition-date"><time datetime={date}>{displayDate(date)}</time></h2>
+      <div class="story-grid">{entries.map((story) => <Story story={story} />)}</div>
+    </section>
+  ))}
+  {stories.length === 0 && <p>No editions have been published yet.</p>}
+</Paper>
