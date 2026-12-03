@@ -1,53 +1,173 @@
 ---
 import Paper from '../../layouts/Paper.astro';
-import Story from '../../components/Story.astro';
+import { blog } from '../../lib/blog';
 import { allArticles, displayDate } from '../../lib/editorial';
+import { classify } from '../../lib/classify';
 
 const stories = await allArticles();
-const editions = Map.groupBy(stories, (story) => story.data.date);
+const months = Map.groupBy(stories, ({ data }) => data.date.slice(0,7));
+const monthLabel = (month:string) => new Intl.DateTimeFormat('en-IE', {
+  month:'long',year:'numeric',timeZone:'Europe/Dublin',
+}).format(new Date(month+'-01T12:00:00Z'));
+const types = ['News','Engineering','Research'].filter(type=>stories.some(({data})=>classify(data.evidence)===type));
 ---
-<Paper title="All posts" description="Browse news, engineering write-ups, and research deep dives in date order.">
-  <header class="subhead"><p class="label">Archive</p><h1>All posts</h1><p>Browse articles by editorial date, newest first.</p></header>
-  <div id="archive-search" class="archive-search" hidden>
-    <label for="filter">Find a post</label>
-    <input id="filter" type="search" placeholder="Search title or summary…" />
-    <label for="archive-type">Type</label><select id="archive-type"><option value="">All types</option><option>News</option><option>Engineering</option><option>Research</option></select>
-    <p id="filter-count" aria-live="polite"></p>
-  </div>
-  {[...editions].map(([date, entries]) => (
-    <section class="archive-section" data-edition aria-label={displayDate(date)}>
-      <h2 class="edition-date"><time datetime={date}>{displayDate(date)}</time></h2>
-      <div class="story-grid">{entries.map((story) => <Story story={story} />)}</div>
+<Paper title="All posts" description={'Search and browse the complete '+blog.name+' archive of engineering coverage.'}>
+  <header class="index-banner">
+    <p class="index-kicker"><span aria-hidden="true">▦</span> {blog.name} / Index</p>
+    <h1>All posts<span aria-hidden="true">.</span></h1>
+    <p>News, engineering write-ups, and research deep dives from {blog.name}. Open a summary to get the gist before reading the full post.</p>
+  </header>
+
+  <form id="archive-search" class="index-controls" role="search" hidden>
+    <label class="search-field" for="filter"><span>Find a post</span>
+      <input id="filter" type="search" name="q" placeholder="Search title, summary or source…" />
+    </label>
+    <label for="archive-type"><span>Type</span>
+      <select id="archive-type" name="type"><option value="">All types</option>{types.map((type)=><option value={type}>{type}</option>)}</select>
+    </label>
+    <label for="archive-month"><span>Month</span>
+      <select id="archive-month" name="month"><option value="">All months</option>{[...months.keys()].map((month)=><option value={month}>{monthLabel(month)}</option>)}</select>
+    </label>
+    <button id="archive-reset" type="button" class="reset-button">Clear filters</button>
+  </form>
+
+  <p class="result-line" id="filter-count" aria-live="polite">{stories.length} {stories.length===1?'post':'posts'} <span aria-hidden="true">·</span> newest first</p>
+
+  {[...months].map(([month,entries],monthIndex)=>
+    <section class="index-month" data-month-group={month} aria-labelledby={'month-'+month}>
+      <h2 id={'month-'+month}>{monthLabel(month)}</h2>
+      <div class="index-rows">
+        {entries.map(({data,href},i)=><article class="index-entry" data-type={classify(data.evidence)} data-source={data.source.title+" "+data.source.url}>
+          <div class="index-entry-heading">
+            <time class="index-date" datetime={data.date}>{displayDate(data.date)}</time>
+            <div class="index-title">
+              <p class="index-type">{classify(data.evidence)}</p>
+              <h3><a href={href}>{data.title}</a></h3>
+            </div>
+          </div>
+          <details class="index-summary" open={monthIndex===0 && i===0}>
+            <summary><span class="show-label">Show summary</span><span class="hide-label">Hide summary</span></summary>
+            <div class="index-summary-text">
+              <p>{data.summary}</p>
+              <p class="index-evidence">{data.evidence}</p>
+              <a href={href} aria-label={'Read post: '+data.title}>Read full post →</a>
+              <a class="source" href={data.source.url}>Original source ↗</a>
+            </div>
+          </details>
+        </article>)}
+      </div>
     </section>
-  ))}
-  {stories.length === 0 && <p>No posts have been published yet.</p>}
+  )}
+  <p class="index-empty" id="archive-empty" hidden={stories.length>0}>No posts match these filters.</p>
 </Paper>
+
 <script>
-  const controls = document.querySelector<HTMLElement>('#archive-search');
-  const input = document.querySelector<HTMLInputElement>('#filter');
-  const count = document.querySelector<HTMLElement>('#filter-count');
-  const type = document.querySelector<HTMLSelectElement>('#archive-type');
-  if (controls && input && count && type) {
-    controls.hidden = false;
-    const category = new URLSearchParams(location.search).get('type');
-    if (category && Array.from(type.options).some(option => option.value === category)) type.value = category;
-    const apply = () => {
-      const term = input.value.toLocaleLowerCase().trim();
-      let visible = 0;
-      for (const section of document.querySelectorAll<HTMLElement>('[data-edition]')) {
-        let any = false;
-        for (const story of section.querySelectorAll<HTMLElement>('article')) {
-          story.hidden = (!!type.value && story.dataset.type !== type.value) || !story.textContent?.toLocaleLowerCase().includes(term);
-          any ||= !story.hidden;
-          if (!story.hidden) visible++;
-        }
-        section.hidden = !any;
+const form = document.querySelector<HTMLFormElement>('#archive-search');
+const input = document.querySelector<HTMLInputElement>('#filter');
+const type = document.querySelector<HTMLSelectElement>('#archive-type');
+const month = document.querySelector<HTMLSelectElement>('#archive-month');
+const count = document.querySelector<HTMLElement>('#filter-count');
+const empty = document.querySelector<HTMLElement>('#archive-empty');
+const reset = document.querySelector<HTMLButtonElement>('#archive-reset');
+if (form && input && type && month && count && empty && reset) {
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-month-group]')).map((group) => ({
+    group,
+    entries:Array.from(group.querySelectorAll<HTMLElement>('.index-entry')).map((entry)=>({
+      entry,
+      corpus: ((entry.textContent ?? '')+' '+(entry.dataset.source ?? '')).toLocaleLowerCase(),
+    })),
+  }));
+  const total = groups.reduce((sum, record)=>sum+record.entries.length,0);
+  const params = new URLSearchParams(location.search);
+  input.value = params.get('q') ?? '';
+  const pick = (select:HTMLSelectElement, value:string|null) => {
+    if (value && Array.from(select.options).some(option=>option.value===value)) select.value=value;
+  };
+  pick(type,params.get('type'));
+  pick(month,params.get('month'));
+  function apply(updateUrl = true) {
+    const terms = input!.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    let visible=0;
+    for (const {group,entries} of groups) {
+      let any=false;
+      for (const {entry,corpus} of entries) {
+        const match = (!type!.value || entry.dataset.type===type!.value) &&
+          (!month!.value || group.dataset.monthGroup===month!.value) && terms.every(term=>corpus.includes(term));
+        entry.hidden=!match;
+        any ||= match;
+        if(match) visible++;
       }
-      count.textContent = term || type.value ? visible + (visible === 1 ? ' post found' : ' posts found') : '';
-    };
-    input.addEventListener('input', apply);
-    type.addEventListener('change', apply);
-    apply();
-    if (location.hash === '#archive-search') input.focus();
+      group.hidden=!any;
+    }
+    const active=!!(terms.length || type!.value || month!.value);
+    const label=visible===1?'post':'posts';
+    count!.textContent=active? visible+' of '+total+' posts shown':visible+' '+label+' · newest first';
+    empty!.hidden=visible>0;
+    reset!.disabled=!active;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      for (const [key,value] of [['q',input!.value.trim()],['type',type!.value],['month',month!.value]]) {
+        if(value) url.searchParams.set(key,value); else url.searchParams.delete(key);
+      }
+      history.replaceState(null,'',url);
+    }
   }
+  form.hidden=false;
+  form.addEventListener('submit', event=>{event.preventDefault();apply();});
+  input.addEventListener('input',()=>apply());
+  type.addEventListener('change',()=>apply());
+  month.addEventListener('change',()=>apply());
+  reset.addEventListener('click',()=>{form.reset();input.value='';type.value='';month.value='';apply();input.focus();});
+  apply(false);
+  if(location.hash==='#archive-search') input.focus();
+}
 </script>
+
+<style>
+.index-banner { padding:clamp(2rem,4.6vw,4.35rem) 0 clamp(1.6rem,3vw,2.7rem); max-width:76ch; }
+.index-kicker,.index-controls label>span,.result-line,.index-date,.index-type,.index-summary summary {
+  font:700 .73rem/1.45 var(--mono); letter-spacing:.075em; text-transform:uppercase;
+}
+.index-kicker { color:var(--accent); margin:0 0 .65rem; }
+.index-kicker span { font-size:1.04rem; margin-right:.25rem; }
+.index-banner h1 { font-family:var(--mono); font-size:clamp(3rem,7vw,6.6rem); font-weight:850; letter-spacing:-.08em; }
+.index-banner h1 span { color:var(--accent); }
+.index-banner p:last-child { color:var(--sub); margin-top:.85rem; max-width:59ch; }
+.index-controls { display:grid; grid-template-columns:minmax(14rem,2fr) minmax(9rem,1fr) minmax(9rem,1fr) auto; gap:.9rem; align-items:end; padding:1.05rem 0 1.2rem; border-block:1px solid var(--line); }
+.index-controls label { display:grid; gap:.35rem; min-width:0; }
+.index-controls label>span { color:var(--sub); }
+.index-controls :is(input,select,button) { font:inherit; min-width:0; width:100%; min-height:2.55rem; background:var(--surface); color:var(--ink); border:1px solid #9a8f7e; border-radius:0; padding:.38rem .55rem; }
+.index-controls input::placeholder { color:var(--sub); opacity:1; }
+.index-controls .reset-button { width:auto; font:700 .72rem/1.3 var(--mono); text-transform:uppercase; cursor:pointer; padding-inline:.75rem; }
+.index-controls .reset-button:disabled { opacity:.58; cursor:default; }
+.index-controls button:focus-visible,.index-summary summary:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+.result-line { color:var(--sub); margin:.85rem 0 .15rem; min-height:1.2rem; }
+.index-month { display:grid; grid-template-columns:minmax(8.7rem,1fr) minmax(0,5.2fr); gap:1.5rem; border-top:2px solid var(--ink); margin-top:1.85rem; padding-top:.35rem; }
+.index-month h2 { font:700 .8rem/1.45 var(--mono); letter-spacing:.09em; text-transform:uppercase; padding:.8rem 0; }
+.index-entry { position:relative; border-bottom:1px solid var(--line); padding:1rem 9rem 1rem 0; }
+.index-entry-heading { display:grid; grid-template-columns:8.6rem minmax(0,1fr); gap:.7rem; }
+.index-date { color:var(--sub); padding-top:.08rem; }
+.index-type { color:var(--accent); margin-bottom:.22rem; }
+.index-title h3 { font-size:clamp(1.12rem,2vw,1.58rem); }
+.index-title h3 a { text-decoration:none; }
+.index-title h3 a:hover { text-decoration:underline; }
+.index-summary summary { position:absolute; inset:1.04rem 0 auto auto; cursor:pointer; color:var(--accent); padding:.15rem; white-space:nowrap; }
+.index-summary:not([open]) .hide-label,.index-summary[open] .show-label { display:none; }
+.index-summary-text { margin:.85rem 0 0 9.3rem; padding:.75rem 1rem; border-inline-start:.18rem solid var(--accent); background:var(--wash); max-width:74ch; }
+.index-summary-text p { color:var(--sub); }
+.index-summary-text a { display:inline-block; margin:.45rem 1rem .1rem 0; font:700 .74rem/1.4 var(--mono); color:var(--accent); text-transform:uppercase; }
+.index-evidence { margin-top:.4rem; font-size:.8rem; }
+.index-empty { padding:2rem 0; color:var(--sub); }
+@media (max-width:62rem) {
+  .index-month { grid-template-columns:1fr; gap:0; }
+  .index-month h2 { border-bottom:1px solid var(--line); }
+}
+@media (max-width:43rem) {
+  .index-controls { grid-template-columns:1fr 1fr; gap:.7rem; }
+  .search-field { grid-column:1/-1; }
+  .index-entry { padding:1rem 0; }
+  .index-entry-heading { grid-template-columns:1fr; gap:.22rem; }
+  .index-summary summary { position:static; white-space:normal; margin-top:.55rem; }
+  .index-summary-text { margin-left:0; }
+}
+</style>
