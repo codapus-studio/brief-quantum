@@ -5,6 +5,7 @@ published: "2026-12-03"
 importance: C
 topic: Quantum Computing
 summary: "Equal1 says its RacQ silicon spin-qubit system was running on the exhibition floor at EQTC in Dublin. A rack-mounted deployment is interesting for infrastructure teams because it brings power, cooling, serviceability, and integration into the conversation. The showcase did not publish workload performance or show that the system scales economically."
+seoDescription: "Equal1 says its RacQ silicon spin-qubit system was running on the exhibition floor at EQTC in Dublin."
 evidence: "Vendor demonstration · No workload benchmark"
 source:
   title: "Equal1’s EQTC report"

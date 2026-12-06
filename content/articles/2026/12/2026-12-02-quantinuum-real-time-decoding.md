@@ -5,6 +5,7 @@ published: "2026-12-03"
 importance: A
 topic: Quantum Computing
 summary: "Quantinuum connected its Helios trapped-ion processor to an NVIDIA GPU so error-check measurements could be interpreted as the computation ran. The experiment combined operations from a universal gate set with a code that protects eight logical qubits in 30 physical data qubits, not counting other hardware resources. The advance is the working feedback loop, not a claim that the system can already run large practical workloads. Scaling it will test the full control and decoding pipeline."
+seoDescription: "Quantinuum connected its Helios trapped-ion processor to an NVIDIA GPU so error-check measurements could be interpreted as the computation ran."
 evidence: "Hardware experiment · Preprint submitted 1 December"
 source:
   title: "Original Quantinuum research preprint"

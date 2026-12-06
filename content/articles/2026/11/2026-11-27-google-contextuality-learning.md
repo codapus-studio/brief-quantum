@@ -5,6 +5,7 @@ published: "2026-12-03"
 importance: B
 topic: Quantum Computing
 summary: "Google uses a parity game to test whether a quantum processor produces correlations beyond what the game permits for a classical strategy. Thinking of it as a deliberately designed test, rather than a race to run an application, makes the result easier to interpret. Seeing those correlations survive on larger portions of the processor is evidence about the hardware and test conditions; it is not evidence that an arbitrary business workload will run faster."
+seoDescription: "Google uses a parity game to test whether a quantum processor produces correlations beyond what the game permits for a classical strategy."
 evidence: "Research reading · Originally published 19 November"
 source:
   title: "Google Research’s technical explanation"

@@ -4,6 +4,7 @@ date: "2026-12-04"
 importance: B
 topic: Quantum Computing
 summary: "A preprint reports that a single GPU reproduced selected measurements from a quantum simulation challenge in less than an hour. The authors exploit a regime where nearby groups of spins capture much of what the experiment measured, instead of reconstructing the full quantum state. This challenges an advantage claim for those specific measurements. It does not show that the full evolution, all observables or other quantum computations can be reproduced that way."
+seoDescription: "A preprint reports that a single GPU reproduced selected measurements from a quantum simulation challenge in less than an hour."
 evidence: "Research preprint · Submitted 2 December; classical reproduction of measured quantities."
 source:
   title: "Wang, Wei and Li: Classical reproduction of quantum advantage experiments"

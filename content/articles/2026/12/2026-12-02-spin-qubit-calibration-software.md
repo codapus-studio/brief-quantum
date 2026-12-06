@@ -5,6 +5,7 @@ published: "2026-12-03"
 importance: B
 topic: Quantum Computing
 summary: "Quantum Machines combined a structured device description with reusable routines for tuning spin qubits. In platform terms, one layer maps the device to physical controls and the other runs the calibration steps. The company reports use in labs through two-qubit gates, but its own silicon-chip results were still pending at announcement. The useful idea is a repeatable workflow that can recover from drift, not a claim that calibration has been solved across devices."
+seoDescription: "Quantum Machines combined a structured device description with reusable routines for tuning spin qubits."
 evidence: "Vendor software release · Lab tests reported by vendor"
 source:
   title: "Quantum Machines’ published release"
