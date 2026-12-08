@@ -2,6 +2,7 @@
 title: "A quantum decoder reports fewer logical errors in simulation"
 date: "2026-12-03"
 importance: B
+editorialType: Research
 topic: Quantum Computing
 summary: "Researchers at MIT and Northeastern tested a decoder for quantum Tanner codes that uses groups of error checks and passes along confidence rather than choosing a single explanation early. In simulations, the method lowered the logical error rate by more than two orders of magnitude against the paper’s baseline. The result is about the protected computation under those test conditions, not physical qubits becoming more reliable. The engineering question is whether the decoder can keep up with real hardware at larger scales."
 seoDescription: "MIT and Northeastern researchers test a quantum Tanner code decoder in simulation, passing confidence between groups of error checks."

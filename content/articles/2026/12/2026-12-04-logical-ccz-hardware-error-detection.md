@@ -2,6 +2,7 @@
 title: "A quantum hardware test separates state quality from discarded runs"
 date: "2026-12-04"
 importance: A
+editorialType: Research
 topic: Quantum Computing
 summary: "A new preprint compares two ways of handling noise for a particular encoded quantum operation on real hardware. On two IBM processors, a test of the encoded state cleared the authors’ threshold without discarding any runs for that configuration. Other setups, including the reported IonQ comparison, have different acceptance and routing costs. The measurement certifies a particular property of the prepared state, not the general reliability of a processor. It is a useful case study in reporting how much data you keep as well as what that data demonstrates."
 seoDescription: "Compare quantum hardware runs with and without discarded shots, and see what the logical CCZ state-certification test actually measures."

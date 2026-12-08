@@ -2,6 +2,7 @@
 title: "Qibocal MCP: what an AI agent found while calibrating five qubits"
 date: "2026-12-07"
 importance: A
+editorialType: Research
 topic: Quantum Computing
 summary: "In a supervised experiment on a five-qubit superconducting chip, a signal that looked like a fault in one qubit moved when the team changed the drive oscillator on a neighbouring channel. The experiment pointed to the control electronics rather than a fixed defect. The same paper shows how Qibocal MCP keeps trial changes separate and records a reviewed diff in Git. These are case studies on one chip, not a productivity comparison, and the server cannot independently tell whether the operator approved a save."
 seoDescription: "A supervised five-qubit study traces a readout anomaly to a neighboring drive signal and records calibration changes for Git review."

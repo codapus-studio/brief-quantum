@@ -2,6 +2,7 @@
 title: "Why clearing error records has a cost in quantum computing"
 date: "2026-12-04"
 importance: B
+editorialType: Research
 topic: Quantum Computing
 summary: "Each quantum error-correction round gathers clues about errors without reading the protected calculation itself. Those clues sit in a register that has to be reset for reuse. A theoretical paper by Jakub Czartowski and Felix Binder studies the minimum work implied by clearing that information and how the representation of the clues affects the result. It is a component-level bound, not a measured power bill or an estimate of the cost of running an entire machine."
 seoDescription: "Each quantum error-correction round gathers clues about errors without reading the protected calculation itself."

@@ -2,6 +2,7 @@
 title: "A single-ion experiment separates flagged errors from undetected ones"
 date: "2026-12-05"
 importance: B
+editorialType: Research
 topic: Quantum Computing
 summary: "An ion-hardware preprint studies an encoding that turns many failures into flags, giving a controller information about where a problem occurred. The authors report a logical entangling-gate infidelity of about 0.0019% conditional on no detected erasure, with substantial uncertainty on that estimate. That small number does not count the flagged attempts as successes or measure end-to-end reliability. The engineering question is what a larger system can recover from those flags and what that recovery costs."
 seoDescription: "A trapped-ion experiment measures logical gate errors conditional on no detected erasure. See why flagged and undetected errors differ."

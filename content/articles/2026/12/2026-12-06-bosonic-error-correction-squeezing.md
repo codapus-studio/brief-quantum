@@ -2,6 +2,7 @@
 title: "A bosonic error-correcting code targets strong squeezing noise"
 date: "2026-12-06"
 importance: B
+editorialType: Research
 topic: Quantum Computing
 summary: "Ayyash and Royer propose a way to encode quantum information in an oscillator so it is less sensitive to a particular distortion called squeezing. Their numerical comparison favours the new code over GKP and binomial codes when squeezing is strong in a fixed direction and the mean photon number is high enough. The result is not a hardware demonstration or evidence that the code beats those alternatives for all kinds of noise."
 seoDescription: "A numerical study compares a new bosonic code against GKP and binomial codes for strong squeezing noise in a fixed direction."

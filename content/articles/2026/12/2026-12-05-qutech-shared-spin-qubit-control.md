@@ -2,6 +2,7 @@
 title: "Spin-qubit shuttling: QuTech’s shared-control link"
 date: "2026-12-05"
 importance: A
+editorialType: Research
 topic: Quantum Computing
 summary: "QuTech connected two germanium spin-qubit registers with a shuttling lane controlled by four shared lines. One trip between dots about 1.4 micrometres apart took around 105 nanoseconds. The measured overlap with an ideal entangled state was 61–67%; the higher 82–92% range is an estimate after adjusting for preparation, readout and recovery errors. Sharing wiring could simplify larger chips, but this experiment does not show how a larger network handles competing transfers. The timing is for the shuttle, not the complete entangling and measurement sequence."
 seoDescription: "QuTech used four shared control lines to shuttle a spin qubit between germanium registers. The measured Bell-state fidelity was 61–67%."
